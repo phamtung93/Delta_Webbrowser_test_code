@@ -47,6 +47,7 @@
       border-radius: 0.75rem;
     }
   </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans select-none">
 
@@ -75,8 +76,8 @@
           <i class="fa-solid fa-video"></i> <span class="hidden sm:inline">Live Camera</span>
         </button>
 
-        <button onclick="exportReport()" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1 shadow transition">
-          <i class="fa-solid fa-file-invoice"></i> <span class="hidden sm:inline">Biên Bản</span>
+        <button onclick="openExportModal()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1 shadow transition" title="Xuất file Biên bản hoặc Bảng kê Excel">
+          <i class="fa-solid fa-file-export"></i> <span>Xuất Báo Cáo</span>
         </button>
         <button onclick="resetChecklist()" class="px-2 py-1.5 bg-rose-900/60 hover:bg-rose-800 text-rose-200 rounded-lg text-xs font-semibold flex items-center transition" title="Đặt lại kiểm đếm">
           <i class="fa-solid fa-rotate-right"></i>
@@ -234,7 +235,8 @@
       <div class="flex flex-wrap items-center justify-between gap-2 p-2 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg text-xs text-blue-900">
         <div class="flex items-center gap-2">
           <i class="fa-brands fa-apple text-slate-800 text-base"></i>
-          <span class="text-[11px] sm:text-xs"><b>Mẹo dùng iPhone:</b> Bấm nút xanh <b>"Chụp Quét (iPhone)"</b> ở góc trên $ightarrow$ Chụp tem thùng là nhận diện ngay 100%!</span>
+          <span class="text-[11px] sm:text-xs"><b>Mẹo dùng iPhone:</b> Bấm nút xanh <b>"Chụp Quét (iPhone)"</b> ở góc trên $
+ightarrow$ Chụp tem thùng là nhận diện ngay 100%!</span>
         </div>
         <div class="flex items-center gap-2">
           <label class="inline-flex items-center cursor-pointer select-none">
@@ -302,6 +304,71 @@
         </label>
 
         <button onclick="closeScannerModal()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- EXPORT OPTIONS MODAL -->
+  <div id="exportModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+      <div class="p-4 bg-gradient-to-r from-slate-900 to-indigo-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-sm font-bold">
+            <i class="fa-solid fa-file-export"></i>
+          </span>
+          <div>
+            <h3 class="font-bold text-sm">Xuất Kết Quả Đồng Kiểm</h3>
+            <p class="text-[11px] text-slate-300">Tùy chọn tải file Excel hoặc In biên bản bàn giao</p>
+          </div>
+        </div>
+        <button onclick="closeExportModal()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5">
+        <!-- Option 1: Excel -->
+        <button onclick="exportToExcel(); closeExportModal();" class="w-full p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100/60 hover:border-emerald-300 transition flex items-center gap-3.5 text-left group shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition shadow-sm">
+            <i class="fa-solid fa-file-excel"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+              Xuất File Excel (.xlsx)
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md font-semibold">Khuyên Dùng</span>
+            </h4>
+            <p class="text-xs text-slate-600 mt-0.5">Tải ngay file Excel 130 kiện đầy đủ trạng thái OK/Thiếu, ghi chú, mã Box và Model thiết bị</p>
+          </div>
+        </button>
+
+        <!-- Option 2: Print / PDF -->
+        <button onclick="exportReport(); closeExportModal();" class="w-full p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-100/60 hover:border-indigo-300 transition flex items-center gap-3.5 text-left group shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition shadow-sm">
+            <i class="fa-solid fa-print"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm">In / Lưu PDF Biên Bản Đồng Kiểm A4</h4>
+            <p class="text-xs text-slate-600 mt-0.5">Mở hộp thoại In của iPhone / Safari để ký bàn giao trực tiếp cùng Chủ đầu tư</p>
+          </div>
+        </button>
+
+        <!-- Option 3: Copy Summary Text -->
+        <button onclick="copySummaryText(); closeExportModal();" class="w-full p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition flex items-center gap-3 text-left">
+          <div class="w-9 h-9 rounded-lg bg-slate-700 text-white flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-copy"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-800 text-xs">Sao chép tóm tắt gửi Telegram / Zalo</h4>
+            <p class="text-[11px] text-slate-500">Copy nhanh số liệu kiểm đếm dạng tin nhắn</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="p-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button onclick="closeExportModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition">
           Đóng
         </button>
       </div>
@@ -977,7 +1044,168 @@
       document.getElementById('itemModal').classList.add('hidden');
     }
 
-    function exportReport() {
+    
+    function openExportModal() {
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.add('hidden');
+    }
+
+    function exportToExcel() {
+      try {
+        if (typeof XLSX === 'undefined') {
+          alert('Thư viện tạo Excel đang tải, vui lòng kiểm tra kết nối mạng và thử lại sau vài giây!');
+          return;
+        }
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('vi-VN').replace(/\//g, '-');
+        
+        // 1. Sheet Chi Tiết Kiểm Kê 130 Kiện
+        const detailRows = [];
+        RAW_CASES.forEach((c, idx) => {
+          const key = getCaseKey(c);
+          const stObj = checkState[key] || { status: 'MISSING', note: '' };
+          const statusText = stObj.status === 'OK' ? 'ĐẠT (OK)' : (stObj.status === 'ISSUE' ? 'BẤT THƯỜNG' : 'CHƯA KIỂM (THIẾU)');
+          const models = c.items.map(i => i.model).join('; ');
+          const itemDescs = c.items.map(i => i.desc).join('; ');
+
+          detailRows.push({
+            'STT': idx + 1,
+            'Lô Hàng': c.category,
+            'Case No': c.case_no,
+            'Mã Kiện (Box Name)': c.box_name,
+            'Pack Number': c.pack_number || '',
+            'Trạng Thái Kiểm': statusText,
+            'Ghi Chú Kiểm Thực Tế': stObj.note || '',
+            'Ghi Chú Đơn Hàng (Site)': c.note || '',
+            'Quy Cách Đóng Gói': c.material || '',
+            'Trọng Lượng GW (kg)': c.gw || '',
+            'Kích Thước': c.size || '',
+            'Model Thiết Bị Bên Trong': models,
+            'Tên Hàng / Mô Tả': itemDescs,
+            'Packing List No': c.pl_no || '',
+            'Hợp Đồng': c.contract_no || ''
+          });
+        });
+
+        // 2. Sheet Tổng Hợp Đồng Kiểm
+        const cats = ['IP', 'DWDM', 'POWER_BATTERY', 'POWER_RECTIFIER'];
+        const catLabels = {
+          'IP': 'Lô IP Core (NetEngine 8000E X8)',
+          'DWDM': 'Lô Truyền Dẫn DWDM (OSN9800 M24)',
+          'POWER_BATTERY': 'Lô Pin Ắc Quy 2V 1000Ah (Shuangdeng)',
+          'POWER_RECTIFIER': 'Lô Tủ Nguồn ETP48600 & Rectifier'
+        };
+
+        const summaryRows = [];
+        let grandTotal = 0, grandOk = 0, grandIssue = 0, grandMissing = 0;
+
+        cats.forEach(cat => {
+          const catCases = RAW_CASES.filter(x => x.category === cat);
+          let ok = 0, issue = 0, missing = 0;
+          catCases.forEach(c => {
+            const key = getCaseKey(c);
+            const st = checkState[key] ? checkState[key].status : 'MISSING';
+            if (st === 'OK') ok++;
+            else if (st === 'ISSUE') issue++;
+            else missing++;
+          });
+
+          grandTotal += catCases.length;
+          grandOk += ok;
+          grandIssue += issue;
+          grandMissing += missing;
+
+          summaryRows.push({
+            'Hạng Mục / Lô Hàng': catLabels[cat],
+            'Tổng Số Kiện': catCases.length,
+            'Số Kiện Đạt (OK)': ok,
+            'Số Kiện Bất Thường': issue,
+            'Số Kiện Chưa Thấy / Thiếu': missing,
+            'Tỷ Lệ Hoàn Thành': ((ok / catCases.length) * 100).toFixed(1) + '%',
+            'Đánh Giá': missing === 0 && issue === 0 ? 'Đầy đủ, nguyên vẹn' : 'Cần đối soát lại'
+          });
+        });
+
+        summaryRows.push({
+          'Hạng Mục / Lô Hàng': 'TỔNG CỘNG 4 LÔ HÀNG',
+          'Tổng Số Kiện': grandTotal,
+          'Số Kiện Đạt (OK)': grandOk,
+          'Số Kiện Bất Thường': grandIssue,
+          'Số Kiện Chưa Thấy / Thiếu': grandMissing,
+          'Tỷ Lệ Hoàn Thành': ((grandOk / grandTotal) * 100).toFixed(1) + '%',
+          'Đánh Giá': grandMissing === 0 ? 'ĐÃ NHẬN ĐỦ 100% 130 KIỆN' : `THIẾU ${grandMissing} KIỆN`
+        });
+
+        // Tạo Workbook
+        const wb = XLSX.utils.book_new();
+        const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+        const wsDetail = XLSX.utils.json_to_sheet(detailRows);
+
+        // Canh chỉnh độ rộng cột
+        wsSummary['!cols'] = [{ wch: 35 }, { wch: 15 }, { wch: 18 }, { wch: 18 }, { wch: 25 }, { wch: 18 }, { wch: 25 }];
+        wsDetail['!cols'] = [
+          { wch: 6 }, { wch: 15 }, { wch: 10 }, { wch: 20 }, { wch: 20 },
+          { wch: 22 }, { wch: 25 }, { wch: 30 }, { wch: 18 }, { wch: 18 },
+          { wch: 15 }, { wch: 30 }, { wch: 40 }, { wch: 25 }, { wch: 20 }
+        ];
+
+        XLSX.utils.book_append_sheet(wb, wsSummary, 'Tong_Hop_Dong_Kiem');
+        XLSX.utils.book_append_sheet(wb, wsDetail, 'Chi_Tiet_130_Kien');
+
+        const fileName = `Ket_Qua_Kiem_Ke_130_Kien_HW_${dateStr}.xlsx`;
+        XLSX.writeFile(wb, fileName);
+        showToast('Xuất Excel Thành Công', `Đã tải về file: ${fileName}`, true);
+      } catch (err) {
+        console.error('Export Excel error:', err);
+        alert('Lỗi xuất file Excel: ' + err.message);
+      }
+    }
+
+    function copySummaryText() {
+      const stats = getStatsSummary();
+      const text = `📦 KẾT QUẢ ĐỒNG KIỂM 130 KIỆN HUAWEI\n` +
+                   `⏰ Thời gian: ${new Date().toLocaleString('vi-VN')}\n` +
+                   `✅ Đã nhận (OK): ${stats.ok}/130 kiện (${((stats.ok/130)*100).toFixed(1)}%)\n` +
+                   `⚠️ Bất thường: ${stats.issue} kiện\n` +
+                   `❌ Chưa kiểm/Thiếu: ${stats.missing} kiện\n` +
+                   `🌐 Link tool: https://phamtung93.github.io/Delta_Webbrowser_test_code/`;
+      
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Đã Sao Chép', 'Đã copy tóm tắt vào clipboard!', true);
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Đã Sao Chép', 'Đã copy tóm tắt vào clipboard!', true);
+    }
+
+    function getStatsSummary() {
+      let ok = 0, issue = 0, missing = 0;
+      RAW_CASES.forEach(c => {
+        const key = getCaseKey(c);
+        const st = checkState[key] ? checkState[key].status : 'MISSING';
+        if (st === 'OK') ok++;
+        else if (st === 'ISSUE') issue++;
+        else missing++;
+      });
+      return { ok, issue, missing };
+    }
+
+function exportReport() {
       const now = new Date();
       document.getElementById('printDate').innerText = now.toLocaleString('vi-VN');
 
