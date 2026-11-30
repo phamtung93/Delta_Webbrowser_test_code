@@ -129,7 +129,7 @@
 
       <div class="bg-white p-2.5 sm:p-3 rounded-xl border border-emerald-200 shadow-sm flex items-center justify-between">
         <div>
-          <p class="text-[11px] font-medium text-emerald-600">Đã Nhận (Đạt)</p>
+          <p class="text-[11px] font-medium text-emerald-600">Đã Check</p>
           <p class="text-xl sm:text-2xl font-black text-emerald-600" id="statChecked">0</p>
           <p class="text-[10px] text-emerald-500 font-medium" id="statCheckedPct">0%</p>
         </div>
@@ -140,7 +140,7 @@
 
       <div class="bg-white p-2.5 sm:p-3 rounded-xl border border-amber-200 shadow-sm flex items-center justify-between">
         <div>
-          <p class="text-[11px] font-medium text-amber-600">Bất Thường</p>
+          <p class="text-[11px] font-medium text-amber-600">Ghi Nhận Lỗi</p>
           <p class="text-xl sm:text-2xl font-black text-amber-600" id="statIssue">0</p>
           <p class="text-[10px] text-amber-500">Móp/Rách seal</p>
         </div>
@@ -151,7 +151,7 @@
 
       <div class="bg-white p-2.5 sm:p-3 rounded-xl border border-rose-200 shadow-sm flex items-center justify-between">
         <div>
-          <p class="text-[11px] font-medium text-rose-600">Chưa Kiểm / Thiếu</p>
+          <p class="text-[11px] font-medium text-rose-600">Chưa Kiểm</p>
           <p class="text-xl sm:text-2xl font-black text-rose-600" id="statMissing">84</p>
           <p class="text-[10px] text-rose-400">Cần đối soát CĐT</p>
         </div>
@@ -264,9 +264,9 @@
         <!-- Lọc trạng thái kiểm -->
         <select id="statusFilter" onchange="renderCases()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
           <option value="ALL">Mọi trạng thái</option>
-          <option value="MISSING">Chưa kiểm / Thiếu</option>
-          <option value="OK">Đạt (OK)</option>
-          <option value="ISSUE">Có sự vụ</option>
+          <option value="MISSING">Chưa kiểm</option>
+          <option value="OK">Đã check</option>
+          <option value="ISSUE">Ghi nhận lỗi</option>
         </select>
 
         <!-- Nút Đặt lại tất cả bộ lọc -->
@@ -276,20 +276,10 @@
         </button>
       </div>
 
-      <!-- Quick Guidance & Auto-check Toggle -->
-      <div class="flex flex-wrap items-center justify-between gap-2 p-2 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg text-xs text-blue-900">
-        <div class="flex items-center gap-2">
-          <i class="fa-brands fa-apple text-slate-800 text-base"></i>
-          <span class="text-[11px] sm:text-xs"><b>Mẹo dùng iPhone:</b> Bấm nút xanh <b>"Chụp Quét (iPhone)"</b> ở góc trên $
-ightarrow$ Chụp tem thùng là nhận diện ngay 100%!</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <label class="inline-flex items-center cursor-pointer select-none">
-            <input type="checkbox" id="chkAutoCheckin" class="sr-only peer" checked>
-            <div class="relative w-8 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
-            <span class="ms-1.5 text-xs font-bold text-slate-700">Tự động [Đạt] khi quét</span>
-          </label>
-        </div>
+      <!-- Hướng dẫn luồng kiểm kê an toàn -->
+      <div class="flex items-center gap-2 p-2 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg text-[11px] sm:text-xs text-blue-900">
+        <i class="fa-solid fa-shield-check text-indigo-600 text-sm shrink-0"></i>
+        <span><b>Chế độ Kiểm Kê An Toàn:</b> Quét mã chỉ dùng để tìm &amp; đối chiếu kiện hàng. Bấm <b>[Đã check]</b> hoặc <b>[Ghi nhận lỗi]</b> sẽ có bảng xác nhận trước khi lưu.</span>
       </div>
     </div>
 
@@ -572,8 +562,64 @@ ightarrow$ Chụp tem thùng là nhận diện ngay 100%!</span>
       </div>
       <div class="p-3 sm:p-4 overflow-y-auto space-y-2.5 flex-1 text-xs" id="modalContent">
       </div>
-      <div class="p-2.5 bg-slate-100 border-t flex justify-end">
-        <button onclick="closeModal()" class="px-4 py-1.5 bg-slate-800 text-white rounded-lg text-xs font-semibold">Đóng</button>
+      <div class="p-2.5 sm:p-3 bg-slate-100 border-t flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5" id="modalActionButtons"></div>
+        <button onclick="closeModal()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold ml-auto">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS CONFIRMATION MODAL (CHỐNG BẤM NHẦM KHI KIỂM KÊ) -->
+  <div id="statusConfirmModal" onclick="if(event.target === this) closeConfirmModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-[60] flex items-center justify-center p-3 hidden no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col border border-slate-200">
+      <div id="confirmHeader" class="p-3.5 bg-emerald-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="confirmIcon" class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-sm font-bold">
+            <i class="fa-solid fa-check"></i>
+          </span>
+          <div>
+            <h3 class="font-bold text-sm" id="confirmTitle">Xác nhận Đã check</h3>
+            <p class="text-[11px] text-white/90" id="confirmSubtitle">Kiểm tra lại thông tin trước khi lưu</p>
+          </div>
+        </div>
+        <button onclick="closeConfirmModal()" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-3 text-xs text-slate-700">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-black text-slate-900 text-sm" id="confirmCaseNo">CASE #1</span>
+            <span class="bg-slate-800 text-white font-mono font-bold px-1.5 py-0.5 rounded text-[11px]" id="confirmBoxName">BOX</span>
+          </div>
+          <p class="text-[11px] text-indigo-800 font-semibold" id="confirmSite"></p>
+          <p class="text-[11px] text-slate-500" id="confirmItemsSummary"></p>
+        </div>
+
+        <div id="confirmNoteSection" class="space-y-2">
+          <label class="block font-bold text-slate-800 text-[11px]" id="confirmNoteLabel">Ghi chú (tùy chọn):</label>
+          <div id="confirmQuickChips" class="flex flex-wrap gap-1.5 hidden">
+            <button type="button" onclick="appendConfirmChip('Rách seal')" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-[11px] font-semibold">Rách seal</button>
+            <button type="button" onclick="appendConfirmChip('Móp thùng')" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-[11px] font-semibold">Móp thùng</button>
+            <button type="button" onclick="appendConfirmChip('Thiếu phụ kiện')" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-[11px] font-semibold">Thiếu phụ kiện</button>
+            <button type="button" onclick="appendConfirmChip('Sai mã/SN')" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-[11px] font-semibold">Sai mã/SN</button>
+          </div>
+          <textarea id="confirmNoteInput" rows="2" placeholder="Nhập ghi chú kiểm kê..." class="w-full bg-white border border-slate-300 focus:border-indigo-500 rounded-xl p-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-100"></textarea>
+        </div>
+
+        <p id="confirmResetWarning" class="hidden text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-[11px] font-medium">
+          Kiện hàng này sẽ được chuyển về trạng thái <b>Chưa kiểm</b> và xóa ghi chú cũ (có thể Undo nếu cần).
+        </p>
+      </div>
+
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition">
+          Hủy
+        </button>
+        <button type="button" id="confirmSubmitBtn" onclick="submitConfirmedStatus()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow">
+          Xác nhận lưu
+        </button>
       </div>
     </div>
   </div>
@@ -824,21 +870,119 @@ function init() {
       return c.category + '__' + c.case_no;
     }
 
-    function setCaseStatus(key, status) {
+    let pendingConfirm = null;
+
+    function requestStatusChange(key, targetStatus) {
+      const c = RAW_CASES.find(x => getCaseKey(x) === key);
+      if (!c) return;
+      const curState = checkState[key] || { status: 'MISSING', note: '' };
+
+      // Nếu đã ở trạng thái Đã check mà bấm lại Đã check thì không mở confirm tránh lưu đè
+      if (targetStatus === 'OK' && curState.status === 'OK') return;
+
+      pendingConfirm = { key, targetStatus };
+
+      const header = document.getElementById('confirmHeader');
+      const icon = document.getElementById('confirmIcon');
+      const title = document.getElementById('confirmTitle');
+      const subtitle = document.getElementById('confirmSubtitle');
+      const submitBtn = document.getElementById('confirmSubmitBtn');
+      const noteSection = document.getElementById('confirmNoteSection');
+      const noteLabel = document.getElementById('confirmNoteLabel');
+      const noteInput = document.getElementById('confirmNoteInput');
+      const chips = document.getElementById('confirmQuickChips');
+      const resetWarn = document.getElementById('confirmResetWarning');
+
+      document.getElementById('confirmCaseNo').innerText = `CASE #${c.case_no}`;
+      document.getElementById('confirmBoxName').innerText = c.box_name || 'N/A';
+      document.getElementById('confirmSite').innerText = `📍 ${parseCaseSite(c.note).site}`;
+      document.getElementById('confirmItemsSummary').innerText = `Gồm ${c.items.length} dòng thiết bị | GW: ${c.gw} kg`;
+
+      noteInput.value = curState.note || '';
+
+      if (targetStatus === 'OK') {
+        header.className = 'p-3.5 bg-emerald-600 text-white flex items-center justify-between';
+        icon.innerHTML = '<i class="fa-solid fa-check"></i>';
+        title.innerText = 'Xác nhận Đã check';
+        subtitle.innerText = 'Lưu trạng thái đã kiểm kê kiện hàng này';
+        submitBtn.className = 'px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow';
+        submitBtn.innerText = 'Xác nhận Đã check';
+        noteSection.classList.remove('hidden');
+        noteLabel.innerText = 'Ghi chú kiểm kê (tùy chọn):';
+        noteInput.placeholder = 'Ví dụ: Đủ seal, vị trí kho A1, người kiểm...';
+        chips.classList.add('hidden');
+        resetWarn.classList.add('hidden');
+      } else if (targetStatus === 'ISSUE') {
+        header.className = 'p-3.5 bg-amber-500 text-white flex items-center justify-between';
+        icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+        title.innerText = 'Xác nhận Ghi nhận lỗi';
+        subtitle.innerText = 'Mô tả tình trạng bất thường / thiếu hàng trước khi lưu';
+        submitBtn.className = 'px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition shadow';
+        submitBtn.innerText = 'Lưu Ghi nhận lỗi';
+        noteSection.classList.remove('hidden');
+        noteLabel.innerText = 'Mô tả lỗi / thiếu hàng:';
+        noteInput.placeholder = 'Nhập tình trạng lỗi (rách seal, móp thùng, thiếu phụ kiện...)';
+        chips.classList.remove('hidden');
+        resetWarn.classList.add('hidden');
+      } else {
+        header.className = 'p-3.5 bg-rose-600 text-white flex items-center justify-between';
+        icon.innerHTML = '<i class="fa-solid fa-rotate-left"></i>';
+        title.innerText = 'Đặt lại Chưa kiểm';
+        subtitle.innerText = 'Xác nhận chuyển kiện về trạng thái ban đầu';
+        submitBtn.className = 'px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow';
+        submitBtn.innerText = 'Xác nhận Đặt lại';
+        noteSection.classList.add('hidden');
+        chips.classList.add('hidden');
+        resetWarn.classList.remove('hidden');
+      }
+
+      document.getElementById('statusConfirmModal').classList.remove('hidden');
+    }
+
+    function appendConfirmChip(text) {
+      const inp = document.getElementById('confirmNoteInput');
+      if (!inp) return;
+      const cur = inp.value.trim();
+      if (!cur) inp.value = text;
+      else if (!cur.includes(text)) inp.value = cur + ', ' + text;
+      inp.focus();
+    }
+
+    function closeConfirmModal() {
+      pendingConfirm = null;
+      document.getElementById('statusConfirmModal').classList.add('hidden');
+    }
+
+    function submitConfirmedStatus() {
+      if (!pendingConfirm) return;
+      const { key, targetStatus } = pendingConfirm;
+      const noteVal = targetStatus === 'MISSING' ? '' : (document.getElementById('confirmNoteInput').value || '').trim();
+      closeConfirmModal();
+      setCaseStatus(key, targetStatus, noteVal);
+      // Nếu modal Chi tiết đang mở cho đúng kiện này thì cập nhật lại nút dưới đáy modal
+      const itemModal = document.getElementById('itemModal');
+      if (itemModal && !itemModal.classList.contains('hidden')) {
+        showModal(key);
+      }
+    }
+
+    function setCaseStatus(key, status, noteVal) {
       const prevState = checkState[key] ? JSON.parse(JSON.stringify(checkState[key])) : null;
       if (!checkState[key]) {
-        checkState[key] = { status: status, note: '' };
+        checkState[key] = { status: status, note: noteVal !== undefined ? noteVal : '' };
       } else {
         checkState[key].status = status;
+        if (noteVal !== undefined) checkState[key].note = noteVal;
       }
       const nextState = JSON.parse(JSON.stringify(checkState[key]));
       
       const caseNo = key.split('__')[1] || '';
-      const actionName = status === 'OK' ? `Đã nhận Case #${caseNo} [ĐẠT]` : (status === 'ISSUE' ? `Báo Case #${caseNo} [BẤT THƯỜNG]` : `Đã bỏ chọn Case #${caseNo}`);
+      const actionName = status === 'OK' ? `Đã check Case #${caseNo}` : (status === 'ISSUE' ? `Ghi nhận lỗi Case #${caseNo}` : `Đặt lại Chưa kiểm Case #${caseNo}`);
       
       pushHistory(key, prevState, nextState, actionName);
       saveState(actionName);
       renderCases();
+      showToast(actionName, status === 'OK' ? 'Đã lưu trạng thái kiểm kê' : (status === 'ISSUE' ? (nextState.note || 'Đã ghi nhận lỗi') : 'Đã chuyển về Chưa kiểm'), status !== 'ISSUE');
     }
 
     function setCaseNote(key, note) {
@@ -1084,21 +1228,7 @@ function init() {
       }
 
       playBeep(true);
-      const autoCheck = document.getElementById('chkAutoCheckin').checked;
-
-      if (autoCheck) {
-        matchedCases.forEach(c => {
-          const key = getCaseKey(c);
-          const prevState = checkState[key] ? JSON.parse(JSON.stringify(checkState[key])) : null;
-          checkState[key] = { status: 'OK', note: '' };
-          const nextState = JSON.parse(JSON.stringify(checkState[key]));
-          pushHistory(key, prevState, nextState, `Quét nhận Case #${c.case_no} [ĐẠT]`);
-        });
-        saveState(`Đã quét Case #${matchedCases[0].case_no} [ĐẠT]`);
-        showToast(`ĐÃ NHẬN CASE #${matchedCases[0].case_no} [ĐẠT]`, `Box: ${matchedCases[0].box_name || 'N/A'} | Lô: ${matchedCases[0].category}`, true);
-      } else {
-        showToast(`TÌM THẤY CASE #${matchedCases[0].case_no}`, `Box: ${matchedCases[0].box_name || 'N/A'} (Chưa tích)`, true);
-      }
+      showToast(`TÌM THẤY CASE #${matchedCases[0].case_no}`, `Box: ${matchedCases[0].box_name || 'N/A'} — Đối chiếu thực tế rồi bấm Đã check`, true);
 
       document.getElementById('searchInput').value = code;
       renderCases();
@@ -1445,10 +1575,10 @@ function init() {
         let statusBadge = '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[11px] font-semibold">Chưa kiểm</span>';
         if (st === 'OK') {
           cardBorder = 'border-emerald-400 bg-emerald-50/25';
-          statusBadge = '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1"><i class="fa-solid fa-check"></i> Đạt (OK)</span>';
+          statusBadge = '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1"><i class="fa-solid fa-check"></i> Đã check</span>';
         } else if (st === 'ISSUE') {
           cardBorder = 'border-amber-400 bg-amber-50/25';
-          statusBadge = '<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> Bất Thường</span>';
+          statusBadge = '<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> Ghi nhận lỗi</span>';
         }
 
         const itemSummaries = c.items.map(it => `${it.model || it.part_no} (x${it.qty})`).slice(0, 3).join(', ');
@@ -1520,25 +1650,31 @@ function init() {
             ${st === 'ISSUE' ? `
               <div class="mt-1.5 p-2 bg-amber-50 rounded-lg border border-amber-200 text-[11px]">
                 <div class="flex items-center gap-1 font-semibold text-amber-900 mb-1">
-                  <i class="fa-solid fa-triangle-exclamation"></i> Ghi chú sự vụ:
+                  <i class="fa-solid fa-triangle-exclamation"></i> Ghi nhận lỗi / thiếu:
                 </div>
-                <input type="text" value="${curState.note || ''}" onchange="setCaseNote('${key}', this.value)" placeholder="Ví dụ: Rách seal, móp carton, vỡ mép gỗ..." 
+                <input type="text" value="${curState.note || ''}" onchange="setCaseNote('${key}', this.value)" placeholder="Ví dụ: Rách seal, móp thùng, thiếu phụ kiện..." 
                        class="w-full bg-white border border-amber-300 rounded px-2 py-1 text-xs focus:ring-1 focus:ring-amber-500">
               </div>
-            ` : ''}
+            ` : (st === 'OK' && curState.note ? `
+              <div class="mt-1 text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-1">
+                <i class="fa-solid fa-note-sticky mr-1"></i><b>Ghi chú:</b> ${curState.note}
+              </div>
+            ` : '')}
           </div>
 
-          <!-- Action Buttons -->
+          <!-- Action Buttons (Có bảng Confirm chống bấm nhầm) -->
           <div class="flex sm:flex-col gap-1.5 self-end sm:self-center w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-            <button onclick="setCaseStatus('${key}', 'OK')" class="flex-1 sm:flex-none px-3 py-1.5 ${st === 'OK' ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700'} rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 active:scale-95">
-              <i class="fa-solid fa-check"></i> Đạt (OK)
+            <button ${st === 'OK' ? 'disabled' : `onclick="requestStatusChange('${key}', 'OK')"`} class="flex-1 sm:flex-none px-3 py-1.5 ${st === 'OK' ? 'bg-emerald-600 text-white opacity-90 cursor-default' : 'bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 active:scale-95'} rounded-lg text-xs font-bold transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-check"></i> ${st === 'OK' ? 'Đã check ✓' : 'Đã check'}
             </button>
-            <button onclick="setCaseStatus('${key}', 'ISSUE')" class="flex-1 sm:flex-none px-2.5 py-1.5 ${st === 'ISSUE' ? 'bg-amber-500 text-white' : 'bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700'} rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 active:scale-95">
-              <i class="fa-solid fa-triangle-exclamation"></i> Lỗi
+            <button onclick="requestStatusChange('${key}', 'ISSUE')" class="flex-1 sm:flex-none px-2.5 py-1.5 ${st === 'ISSUE' ? 'bg-amber-500 text-white' : 'bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700'} rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 active:scale-95">
+              <i class="fa-solid fa-triangle-exclamation"></i> Ghi nhận lỗi
             </button>
-            <button onclick="setCaseStatus('${key}', 'MISSING')" class="flex-none px-2 py-1 bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg text-[10px] font-medium transition flex items-center justify-center gap-1" title="Đặt lại Chưa kiểm">
-              <i class="fa-solid fa-rotate-left"></i>
-            </button>
+            ${st !== 'MISSING' ? `
+              <button onclick="requestStatusChange('${key}', 'MISSING')" class="flex-none px-2 py-1 bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg text-[10px] font-medium transition flex items-center justify-center gap-1" title="Đặt lại Chưa kiểm">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+            ` : ''}
           </div>
         `;
 
@@ -1610,6 +1746,20 @@ function init() {
 
       html += '</div>';
       document.getElementById('modalContent').innerHTML = html;
+
+      const curSt = checkState[key] ? checkState[key].status : 'MISSING';
+      const actionWrap = document.getElementById('modalActionButtons');
+      if (actionWrap) {
+        actionWrap.innerHTML = `
+          <button ${curSt === 'OK' ? 'disabled' : `onclick="requestStatusChange('${key}', 'OK')"`} class="px-3 py-1.5 ${curSt === 'OK' ? 'bg-emerald-600 text-white opacity-90 cursor-default' : 'bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95'} rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm">
+            <i class="fa-solid fa-check"></i> ${curSt === 'OK' ? 'Đã check ✓' : 'Đã check'}
+          </button>
+          <button onclick="requestStatusChange('${key}', 'ISSUE')" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm active:scale-95">
+            <i class="fa-solid fa-triangle-exclamation"></i> Ghi nhận lỗi
+          </button>
+        `;
+      }
+
       document.getElementById('itemModal').classList.remove('hidden');
     }
 
@@ -1641,7 +1791,7 @@ function init() {
         RAW_CASES.forEach((c, idx) => {
           const key = getCaseKey(c);
           const stObj = checkState[key] || { status: 'MISSING', note: '' };
-          const statusText = stObj.status === 'OK' ? 'ĐẠT (OK)' : (stObj.status === 'ISSUE' ? 'BẤT THƯỜNG' : 'CHƯA KIỂM (THIẾU)');
+          const statusText = stObj.status === 'OK' ? 'ĐÃ CHECK' : (stObj.status === 'ISSUE' ? 'GHI NHẬN LỖI' : 'CHƯA KIỂM');
           const models = c.items.map(i => i.model).join('; ');
           const itemDescs = c.items.map(i => i.desc).join('; ');
 
@@ -1742,9 +1892,9 @@ function init() {
       const stats = getStatsSummary();
       const text = `📦 KẾT QUẢ ĐỒNG KIỂM 84 KIỆN NGUỒN & ACCU\n` +
                    `⏰ Thời gian: ${new Date().toLocaleString('vi-VN')}\n` +
-                   `✅ Đã nhận (OK): ${stats.ok}/84 kiện (${((stats.ok/84)*100).toFixed(1)}%)\n` +
-                   `⚠️ Bất thường: ${stats.issue} kiện\n` +
-                   `❌ Chưa kiểm/Thiếu: ${stats.missing} kiện\n` +
+                   `✅ Đã check: ${stats.ok}/84 kiện (${((stats.ok/84)*100).toFixed(1)}%)\n` +
+                   `⚠️ Ghi nhận lỗi: ${stats.issue} kiện\n` +
+                   `❌ Chưa kiểm: ${stats.missing} kiện\n` +
                    `🌐 Link tool: https://phamtung93.github.io/Delta_Webbrowser_test_code/`;
       
       if (navigator.clipboard && navigator.clipboard.writeText) {
